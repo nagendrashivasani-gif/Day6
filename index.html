@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Rock Paper Scissors</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <header class="game-header">
+      <p class="eyebrow">A CLASSIC GAME</p>
+      <h1>Rock <span>Paper</span> Scissors</h1>
+      <p class="subtitle">Play with hand gestures. First to five wins takes the match.</p>
+    </header>
+
+    <section class="scoreboard" aria-label="Score">
+      <div class="score">
+        <span class="score-label">YOU</span>
+        <strong id="player-score">0</strong>
+      </div>
+      <div class="score-divider" aria-hidden="true">:</div>
+      <div class="score">
+        <span class="score-label">COMPUTER</span>
+        <strong id="computer-score">0</strong>
+      </div>
+    </section>
+
+    <section class="round" aria-live="polite" aria-atomic="true">
+      <p id="message" class="message">Choose your move to start!</p>
+      <div class="moves">
+        <div class="move-card">
+          <span id="player-move" class="move-value" aria-hidden="true">—</span>
+          <span class="move-label">You</span>
+        </div>
+        <span class="versus" aria-hidden="true">VS</span>
+        <div class="move-card">
+          <span id="computer-move" class="move-value" aria-hidden="true">—</span>
+          <span class="move-label">Computer</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="camera-panel" aria-label="Play using hand gestures">
+      <div class="camera-heading">
+        <div>
+          <h2>Play with your camera</h2>
+          <p>Make a fist for rock, show an open palm for paper, or hold up two fingers for scissors.</p>
+        </div>
+        <span class="camera-badge" aria-hidden="true">GESTURES</span>
+      </div>
+      <div class="camera-view">
+        <video id="camera-video" autoplay playsinline muted aria-label="Live camera preview"></video>
+        <div id="camera-placeholder" class="camera-placeholder">
+          <span class="camera-placeholder-icon" aria-hidden="true">CAM</span>
+          <span>Your camera is off</span>
+        </div>
+      </div>
+      <p id="camera-status" class="camera-status" aria-live="polite">Start the camera to play with gestures.</p>
+      <div class="camera-actions">
+        <button id="start-camera" class="camera-button" type="button">Start camera</button>
+        <button id="stop-camera" class="camera-button camera-button-secondary" type="button" hidden>Stop camera</button>
+      </div>
+      <p class="privacy-note">Camera video is processed on your device and is not recorded or uploaded.</p>
+    </section>
+
+    <section class="manual-controls" aria-label="Play without a camera">
+      <p>Prefer not to use your camera?</p>
+      <div class="choices">
+      <button class="choice" type="button" data-choice="rock" aria-label="Choose rock">
+        <span>Rock</span>
+      </button>
+      <button class="choice" type="button" data-choice="paper" aria-label="Choose paper">
+        <span>Paper</span>
+      </button>
+      <button class="choice" type="button" data-choice="scissors" aria-label="Choose scissors">
+        <span>Scissors</span>
+      </button>
+      </div>
+    </section>
+
+    <button id="reset" class="reset-button" type="button">Reset game</button>
+  </main>
+  <script type="module" src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+:root {
+  color-scheme: dark;
+  font-family: "DM Sans", sans-serif;
+  color: #f8fafc;
+  background: #111827;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  --muted: #9ca3af;
+  --accent: #a3e635;
+  --panel: #1f2937;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 32px 18px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(163 230 53 / 10%), transparent 48%),
+    #111827;
+}
+
+button {
+  font: inherit;
+}
+
+.game {
+  width: min(100%, 620px);
+  text-align: center;
+}
+
+.eyebrow,
+.score-label {
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+}
+
+h1 {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(2.2rem, 8vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.06em;
+}
+
+h1 span {
+  color: var(--accent);
+}
+
+.subtitle {
+  margin: 14px 0 30px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.scoreboard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 35px;
+  width: min(100%, 340px);
+  margin: 0 auto 28px;
+  padding: 18px 24px;
+  border: 1px solid #374151;
+  border-radius: 18px;
+  background: rgb(31 41 55 / 78%);
+}
+
+.score {
+  display: grid;
+  gap: 4px;
+}
+
+.score-label {
+  color: var(--muted);
+  font-size: 0.65rem;
+}
+
+.score strong {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.score-divider {
+  color: #4b5563;
+  font-size: 1.6rem;
+}
+
+.round {
+  min-height: 200px;
+  padding: 20px;
+  border: 1px solid #374151;
+  border-radius: 22px;
+  background: var(--panel);
+}
+
+.message {
+  min-height: 24px;
+  margin: 0 0 20px;
+  font-weight: 600;
+}
+
+.moves {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(22px, 8vw, 55px);
+}
+
+.move-card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.move-value {
+  display: grid;
+  width: 84px;
+  height: 84px;
+  place-items: center;
+  border: 1px solid #374151;
+  border-radius: 22px;
+  background: #111827;
+  color: var(--accent);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.move-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.versus {
+  color: #6b7280;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 12px 0 0;
+}
+
+.choice {
+  display: grid;
+  min-height: 48px;
+  align-content: center;
+  justify-items: center;
+  border: 1px solid #374151;
+  border-radius: 12px;
+  color: #f8fafc;
+  background: #1f2937;
+  cursor: pointer;
+  font-weight: 600;
+  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.choice:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  background: #273449;
+}
+
+.choice:focus-visible,
+.reset-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.camera-panel {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid #374151;
+  border-radius: 20px;
+  background: rgb(31 41 55 / 78%);
+  text-align: left;
+}
+
+.camera-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.camera-heading h2 {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.05rem;
+}
+
+.camera-heading p,
+.manual-controls > p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.camera-badge {
+  padding: 4px 8px;
+  border: 1px solid #4b5563;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.camera-view {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-top: 14px;
+  border: 1px solid #374151;
+  border-radius: 14px;
+  background: #111827;
+}
+
+.camera-view video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.camera-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.camera-placeholder[hidden] {
+  display: none;
+}
+
+.camera-placeholder-icon {
+  display: grid;
+  width: 52px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #4b5563;
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.camera-status {
+  min-height: 20px;
+  margin: 12px 0;
+  color: #d1d5db;
+  font-size: 0.82rem;
+}
+
+.camera-actions {
+  display: flex;
+  gap: 9px;
+}
+
+.camera-button {
+  padding: 9px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  color: #111827;
+  background: var(--accent);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.camera-button:hover {
+  background: #bef264;
+}
+
+.camera-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.camera-button-secondary {
+  border-color: #4b5563;
+  color: #f8fafc;
+  background: #273449;
+}
+
+.camera-button-secondary:hover {
+  background: #374151;
+}
+
+.camera-button[hidden] {
+  display: none;
+}
+
+.privacy-note {
+  margin: 12px 0 0;
+  color: #9ca3af;
+  font-size: 0.72rem;
+}
+
+.manual-controls {
+  margin-top: 18px;
+  text-align: left;
+}
+
+.reset-button {
+  padding: 8px 14px;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.reset-button:hover {
+  color: #f8fafc;
+}
+
+@media (max-width: 380px) {
+  .round {
+    padding: 18px 12px;
+  }
+
+  .move-value {
+    width: 72px;
+    height: 72px;
+  }
+
+  .choices {
+    gap: 8px;
+  }
+
+  .camera-panel {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
