@@ -4,6 +4,9 @@ const gestureMoves = {
   Open_Palm: "paper",
   Victory: "scissors",
 };
+const GESTURE_HOLD_MS = 250;
+const GESTURE_RELEASE_MS = 180;
+const GESTURE_CONFIDENCE = 0.5;
 
 const playerScoreElement = document.querySelector("#player-score");
 const computerScoreElement = document.querySelector("#computer-score");
@@ -83,12 +86,14 @@ function resetGame() {
 }
 
 function setCameraStatus(message) {
-  cameraStatus.textContent = message;
+  if (cameraStatus.textContent !== message) {
+    cameraStatus.textContent = message;
+  }
 }
 
 function updateGesture(result, now) {
   const category = result.gestures?.[0]?.[0];
-  const detectedMove = category && category.score >= 0.65
+  const detectedMove = category && category.score >= GESTURE_CONFIDENCE
     ? gestureMoves[category.categoryName]
     : undefined;
 
@@ -96,7 +101,7 @@ function updateGesture(result, now) {
     candidateGesture = undefined;
     candidateSince = 0;
     if (neutralSince === undefined) neutralSince = now;
-    if (now - neutralSince >= 500) {
+    if (now - neutralSince >= GESTURE_RELEASE_MS) {
       gestureConsumed = false;
       setCameraStatus("Show a fist, an open palm, or two fingers to play.");
     }
@@ -116,7 +121,7 @@ function updateGesture(result, now) {
     return;
   }
 
-  if (now - candidateSince < 700) return;
+  if (now - candidateSince < GESTURE_HOLD_MS) return;
 
   gestureConsumed = true;
   if (gameOver) {
@@ -130,18 +135,29 @@ function updateGesture(result, now) {
 
 function detectGesture() {
   if (!gestureRecognizer || !cameraStream) return;
-  if (cameraVideo.readyState >= 2 && cameraVideo.currentTime !== lastVideoTime) {
-    lastVideoTime = cameraVideo.currentTime;
-    const result = gestureRecognizer.recognizeForVideo(cameraVideo, performance.now());
-    updateGesture(result, performance.now());
+  try {
+    if (cameraVideo.readyState >= 2 && cameraVideo.currentTime !== lastVideoTime) {
+      lastVideoTime = cameraVideo.currentTime;
+      const now = performance.now();
+      const result = gestureRecognizer.recognizeForVideo(cameraVideo, now);
+      updateGesture(result, now);
+    }
+    animationFrame = requestAnimationFrame(detectGesture);
+  } catch (error) {
+    console.error("Hand gesture detection failed:", error);
+    stopCamera();
+    setCameraStatus("Gesture detection stopped unexpectedly. Restart the camera to try again.");
   }
-  animationFrame = requestAnimationFrame(detectGesture);
 }
 
 async function startCamera() {
   if (isStartingCamera || cameraStream) return;
+  if (!window.isSecureContext) {
+    setCameraStatus("Camera access needs a secure page. Open this game from localhost or an HTTPS address.");
+    return;
+  }
   if (!navigator.mediaDevices?.getUserMedia) {
-    setCameraStatus("Camera access requires a secure connection. Open this page on localhost or HTTPS.");
+    setCameraStatus("This browser does not provide camera access. Try the latest Chrome, Edge, or Firefox.");
     return;
   }
 
@@ -153,10 +169,22 @@ async function startCamera() {
   let stream;
   let recognizer;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: "user" },
-    });
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: "user",
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+          frameRate: { ideal: 24, max: 30 },
+        },
+      });
+    } catch (error) {
+      if (error.name !== "OverconstrainedError" && error.name !== "ConstraintNotSatisfiedError") {
+        throw error;
+      }
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+    }
     if (session !== cameraSession) {
       stream.getTracks().forEach((track) => track.stop());
       return;
@@ -177,14 +205,25 @@ async function startCamera() {
       "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm",
     );
     if (session !== cameraSession) return;
-    recognizer = await GestureRecognizer.createFromOptions(vision, {
+    const recognizerOptions = {
       baseOptions: {
         modelAssetPath: "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task",
-        delegate: "GPU",
       },
       runningMode: "VIDEO",
       numHands: 1,
-    });
+    };
+    try {
+      recognizer = await GestureRecognizer.createFromOptions(vision, {
+        ...recognizerOptions,
+        baseOptions: { ...recognizerOptions.baseOptions, delegate: "GPU" },
+      });
+    } catch (gpuError) {
+      console.warn("GPU gesture recognition unavailable; retrying with CPU:", gpuError);
+      recognizer = await GestureRecognizer.createFromOptions(vision, {
+        ...recognizerOptions,
+        baseOptions: { ...recognizerOptions.baseOptions, delegate: "CPU" },
+      });
+    }
 
     if (session !== cameraSession) {
       recognizer.close();
@@ -196,17 +235,17 @@ async function startCamera() {
     gestureConsumed = false;
     neutralSince = undefined;
     setCameraStatus("Camera ready. Show a fist, an open palm, or two fingers.");
+    cameraStream.getVideoTracks()[0]?.addEventListener("ended", () => {
+      if (!cameraStream) return;
+      stopCamera();
+      setCameraStatus("Camera disconnected. Reconnect it and start the camera again.");
+    }, { once: true });
     detectGesture();
   } catch (error) {
     if (recognizer) recognizer.close();
     if (session === cameraSession) {
       stopCamera();
-      const message = error.name === "NotAllowedError"
-        ? "Camera permission was denied. Allow camera access and try again."
-        : error.name === "NotFoundError"
-          ? "No camera was found on this device."
-          : "Could not start the camera or load gesture recognition. Check your connection and try again.";
-      setCameraStatus(message);
+      setCameraStatus(getCameraErrorMessage(error));
     }
   } finally {
     if (session === cameraSession) {
@@ -214,6 +253,22 @@ async function startCamera() {
       startCameraButton.disabled = false;
     }
   }
+}
+
+function getCameraErrorMessage(error) {
+  if (error.name === "NotAllowedError" || error.name === "SecurityError") {
+    return "Camera permission is blocked. Allow camera access for this site in your browser's address-bar/site settings, then try again.";
+  }
+  if (error.name === "NotFoundError" || error.name === "DevicesNotFoundError") {
+    return "No camera was found. Connect a camera and try again.";
+  }
+  if (error.name === "NotReadableError" || error.name === "TrackStartError") {
+    return "The camera is busy or unavailable. Close other apps using it and try again.";
+  }
+  if (error.name === "AbortError") {
+    return "The camera could not start. Check that it is connected, then try again.";
+  }
+  return `Could not start gesture recognition: ${error.message || "check your connection and try again."}`;
 }
 
 function stopCamera() {
